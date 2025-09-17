@@ -2,14 +2,22 @@ import requests
 from bs4 import BeautifulSoup
 
 url = input()
-headers = {'Accept-Language': 'en-US,en;q=0.5', 'Accept': 'application/json'}
-response = requests.get(url, headers=headers)
-r = response.json()
+headers = {'Accept-Language': 'en-US,en;q=0.5'}
 
-soup = BeautifulSoup
+try:
+    response = requests.get(url, headers=headers)
 
-if r['status'] != 200:
-    print("Invalid resource!")
-else:
-    print(r['joke'])
+    soup = BeautifulSoup(response.content, 'html.parser')
+
+    title_element = soup.find('title')
+    meta_description = soup.find('meta', attrs={'name': 'description'})
+
+    if title_element and meta_description:
+        r_dict = {'title': title_element.get_text(), 'description': meta_description.get('content')}
+        print(r_dict)
+    else:
+        print("Invalid page!")
+
+except Exception as e:
+    print("Invalid page!")
 
